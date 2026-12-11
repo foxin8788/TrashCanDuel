@@ -1,12 +1,17 @@
 Blower leftBlower;
 Blower rightBlower;
 int previousFrameTime;
+PaperBall[] balls;
 
 void setup() {
   size(400, 400);
   leftBlower = new Blower(103, 240, 1, color(148, 193, 225));
   rightBlower = new Blower(277, 240, -1, color(240, 178, 126));
   previousFrameTime = millis();
+  balls = new PaperBall[3];
+  balls[0] = new PaperBall(190, 210);
+  balls[1] = new PaperBall(190, 240);
+  balls[2] = new PaperBall(190, 270);
 }
 
 void draw() {
@@ -26,6 +31,10 @@ void draw() {
 
   drawStamina(85, leftBlower);
   drawStamina(225, rightBlower);
+  
+  for (int i = 0; i < balls.length; i++) {
+    balls[i].display();
+  }
 }
 
 void keyPressed() {
