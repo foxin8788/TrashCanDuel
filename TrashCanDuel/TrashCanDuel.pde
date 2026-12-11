@@ -2,6 +2,10 @@ Blower leftBlower;
 Blower rightBlower;
 int previousFrameTime;
 PaperBall[] balls;
+float LEFT_WALL = 80;
+float RIGHT_WALL = 300;
+float TOP_WALL = 100;
+float BOTTOM_WALL = 380;
 
 void setup() {
   size(400, 400);
@@ -22,8 +26,8 @@ void draw() {
 
   int now = millis();
 
-  leftBlower.update(now, previousFrameTime);
-  rightBlower.update(now, previousFrameTime);
+  leftBlower.update(now, previousFrameTime, balls);
+  rightBlower.update(now, previousFrameTime, balls);
   previousFrameTime = now;
 
   leftBlower.display(now);
@@ -33,6 +37,7 @@ void draw() {
   drawStamina(225, rightBlower);
   
   for (int i = 0; i < balls.length; i++) {
+    balls[i].update();
     balls[i].display();
   }
 }

@@ -14,8 +14,8 @@ class Blower {
     bodyColor = teamColor;
   }
 
-  void update(int now, int previousFrame) {
-    if (upHeld) {
+  void update(int now, int previousFrame, PaperBall[] balls) {
+  if (upHeld) {
       position.y -= moveSpeed;
     }
     if (downHeld) {
@@ -32,10 +32,25 @@ class Blower {
     }
 
     if (gustQueued && stamina >= 20) {
-      stamina -= 20;
-      lastGustTime = now;
+      blow(now, balls);
     }
     gustQueued = false;
+  }
+  void blow(int now, PaperBall[] balls) {
+    stamina -= 20;
+    lastGustTime = now;
+  
+    float mouthX = position.x + facing * 13;
+    for (int i = 0; i < balls.length; i++) {
+      float dx = balls[i].position.x - mouthX;
+      float dy = balls[i].position.y - position.y;
+      float distance = sqrt(dx * dx + dy * dy);
+  
+      if (dx * facing > 0 && distance <= 180) {
+        balls[i].acceleration.x += dx / distance * 4;
+        balls[i].acceleration.y += dy / distance * 4;
+      }
+    }
   }
   void setGustKey(boolean held) {
     if (held && !gustHeld) {
