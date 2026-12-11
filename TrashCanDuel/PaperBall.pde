@@ -3,11 +3,19 @@ class PaperBall {
   PVector velocity = new PVector();
   PVector acceleration = new PVector();
   float RADIUS = 6;
+  float startX, startY;
+
 
   PaperBall(float x, float y) {
     position = new PVector(x, y);
+    startX = x;
+    startY = y;
   }
-  void update() {
+  
+  int update() {
+    float oldX = position.x;
+    float oldY = position.y;
+    
     velocity.add(acceleration);
     velocity.mult(0.99f);
   
@@ -20,14 +28,6 @@ class PaperBall {
     acceleration.x = 0;
     acceleration.y = 0;
 
-    if (position.x < LEFT_WALL + RADIUS) {
-      position.x = LEFT_WALL + RADIUS;
-      velocity.x = abs(velocity.x);
-    } else if (position.x > RIGHT_WALL - RADIUS) {
-      position.x = RIGHT_WALL - RADIUS;
-      velocity.x = -abs(velocity.x);
-    }
-
     if (position.y < TOP_WALL + RADIUS) {
       position.y = TOP_WALL + RADIUS;
       velocity.y = abs(velocity.y);
@@ -35,7 +35,49 @@ class PaperBall {
       position.y = BOTTOM_WALL - RADIUS;
       velocity.y = -abs(velocity.y);
     }
+    
+    if (position.x < LEFT_WALL + RADIUS) {
+      return checkSide(oldX, oldY, LEFT_WALL, -1);
+    } else if (position.x > RIGHT_WALL - RADIUS) {
+      return checkSide(oldX, oldY, RIGHT_WALL, 1);
+    }
+    return 0;
+    
   }
+    
+    int checkSide(float oldX, float oldY, float wallX, int side) {
+    boolean crossed = side * (oldX - wallX) < 0
+      && side * (position.x - wallX) >= 0;
+  
+    if (crossed) {
+      float fraction = (wallX - oldX) / (position.x - oldX);
+      float crossingY = oldY + (position.y - oldY) * fraction;
+  
+      if (fitsOpening(crossingY)) {
+        return side;
+      }
+    }
+  
+    if (crossed || !fitsOpening(position.y)) {
+      position.x = wallX - side * RADIUS;
+      velocity.x = -side * abs(velocity.x);
+    }
+    return 0;
+  }
+
+  boolean fitsOpening(float y) {
+    return y >= GOAL_TOP + RADIUS && y <= GOAL_BOTTOM - RADIUS;
+  }
+
+  void reset() {
+    position.x = startX;
+    position.y = startY;
+    velocity.x = 0;
+    velocity.y = 0;
+    acceleration.x = 0;
+    acceleration.y = 0;
+  }
+
   void display() {
     float x = position.x;
     float y = position.y;
@@ -47,4 +89,5 @@ class PaperBall {
     line(x - 3, y - 1, x - 1, y + 2);
     line(x - 1, y + 2, x + 3, y);
   }
+  
 }
