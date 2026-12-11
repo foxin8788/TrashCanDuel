@@ -2,10 +2,14 @@ Blower leftBlower;
 Blower rightBlower;
 int previousFrameTime;
 PaperBall[] balls;
+
+// These are the edges of the court.
 float LEFT_WALL = 80;
 float RIGHT_WALL = 300;
 float TOP_WALL = 100;
 float BOTTOM_WALL = 380;
+
+// Both goals open at the same height.
 float GOAL_TOP = 310;
 float GOAL_BOTTOM = 370;
 
@@ -17,9 +21,11 @@ Blower winner;
 
 void setup() {
   size(400, 400);
+  // Start the two players facing each other.
   leftBlower = new Blower(103, 240, 1, color(148, 193, 225));
   rightBlower = new Blower(277, 240, -1, color(240, 178, 126));
   previousFrameTime = millis();
+  // Line up three paper balls in the middle.
   balls = new PaperBall[3];
   balls[0] = new PaperBall(190, 210);
   balls[1] = new PaperBall(190, 240);
@@ -35,21 +41,26 @@ void draw() {
   stroke(60, 55, 50);
   strokeWeight(2);
 
+  // Draw a bin in each player's colour.
   fill(leftBlower.bodyColor);
   rect(LEFT_WALL - 46, GOAL_TOP, 46, GOAL_BOTTOM - GOAL_TOP);
   fill(rightBlower.bodyColor);
   rect(RIGHT_WALL, GOAL_TOP, 46, GOAL_BOTTOM - GOAL_TOP);
 
+  // Leave a gap in each side wall for the goal.
   line(LEFT_WALL, TOP_WALL, LEFT_WALL, GOAL_TOP);
   line(LEFT_WALL, GOAL_BOTTOM, LEFT_WALL, BOTTOM_WALL);
   line(RIGHT_WALL, TOP_WALL, RIGHT_WALL, GOAL_TOP);
   line(RIGHT_WALL, GOAL_BOTTOM, RIGHT_WALL, BOTTOM_WALL);
 
   int now = millis();
+  
+  // Stop moving everything once someone wins.
   if (!gameOver) {
     updateMatch(now);
   }
   
+  // Save the time so we know how long the next frame took.
   previousFrameTime = now;
 
   leftBlower.display(now);
@@ -64,6 +75,7 @@ void draw() {
     balls[i].display();
   }
   
+  // Draw the trophy on top of the court.
   if (gameOver) {
     drawVictory();
   }
@@ -71,6 +83,7 @@ void draw() {
 
 void keyPressed() {
   if (gameOver) {
+    // R starts a new match after someone wins.
     if (key == 'r' || key == 'R') {
       resetMatch();
     }
@@ -82,6 +95,7 @@ void keyPressed() {
 void resetMatch() {
   int now = millis();
 
+  // Clear the score and get both sides ready to play again.
   leftScore = 0;
   rightScore = 0;
   gameOver = false;
@@ -98,6 +112,7 @@ void keyReleased() {
 }
 
 void setControl(boolean held) {
+  // Track each key so both players can move at once.
   if (key == CODED) {
     if (keyCode == UP) {
       leftBlower.upHeld = held;
@@ -120,7 +135,8 @@ void drawStamina(float x, Blower blower) {
   strokeWeight(1);
   noFill();
   rect(x, 45, 75, 7);
-
+  
+  // Fill the bar based on how much stamina is left.
   noStroke();
   fill(blower.bodyColor);
   rect(x + 1, 46, 73 * blower.stamina / 100, 5);
@@ -129,7 +145,8 @@ void drawStamina(float x, Blower blower) {
 void drawScoreDots(float x, int score, color teamColor) {
   stroke(60, 55, 50);
   strokeWeight(1);
-
+  
+  // Colour in one dot for each point.
   for (int i = 0; i < 3; i++) {
     if (i < score) {
       fill(teamColor);
@@ -141,6 +158,7 @@ void drawScoreDots(float x, int score, color teamColor) {
 }
 
 void updateMatch(int now) {
+  // Let the players blow before moving the balls.
   leftBlower.update(now, previousFrameTime, balls);
   rightBlower.update(now, previousFrameTime, balls);
 
@@ -148,6 +166,7 @@ void updateMatch(int now) {
     int goal = balls[i].update();
 
     if (goal != 0) {
+      // A ball in the right bin scores for the left player.
       if (goal == 1) {
         leftScore++;
         if (leftScore == 3) {
@@ -165,6 +184,7 @@ void updateMatch(int now) {
       if (!gameOver) {
         resetBalls();
       }
+      // Only count one goal in this frame.
       break;
     }
   }
@@ -190,6 +210,7 @@ void drawVictory() {
   rect(187, 180, 6, 14);
   rect(178, 194, 24, 6);
 
+  // Show the key to play again.
   fill(60, 55, 50);
   textSize(19);
   text("R", 184, 231);
