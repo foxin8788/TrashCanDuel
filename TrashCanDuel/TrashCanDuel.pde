@@ -1,10 +1,12 @@
 Blower leftBlower;
 Blower rightBlower;
+int previousFrameTime;
 
 void setup() {
   size(400, 400);
   leftBlower = new Blower(103, 240, 1, color(148, 193, 225));
   rightBlower = new Blower(277, 240, -1, color(240, 178, 126));
+  previousFrameTime = millis();
 }
 
 void draw() {
@@ -13,10 +15,17 @@ void draw() {
   fill(233, 226, 211);
   rect(80, 100, 220, 280);
 
-  leftBlower.update();
-  rightBlower.update();
-  leftBlower.display();
-  rightBlower.display();
+  int now = millis();
+
+  leftBlower.update(now, previousFrameTime);
+  rightBlower.update(now, previousFrameTime);
+  previousFrameTime = now;
+
+  leftBlower.display(now);
+  rightBlower.display(now);
+
+  drawStamina(85, leftBlower);
+  drawStamina(225, rightBlower);
 }
 
 void keyPressed() {
@@ -38,5 +47,20 @@ void setControl(boolean held) {
     rightBlower.upHeld = held;
   } else if (key == 's' || key == 'S') {
     rightBlower.downHeld = held;
-  }
+  }else if (key == ' ') {
+    leftBlower.setGustKey(held);
+  } else if (key == 'f' || key == 'F') {
+    rightBlower.setGustKey(held);
+  } 
+}
+
+void drawStamina(float x, Blower blower) {
+  stroke(60, 55, 50);
+  strokeWeight(1);
+  noFill();
+  rect(x, 45, 75, 7);
+
+  noStroke();
+  fill(blower.bodyColor);
+  rect(x + 1, 46, 73 * blower.stamina / 100, 5);
 }
