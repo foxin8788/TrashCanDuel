@@ -12,6 +12,9 @@ float GOAL_BOTTOM = 370;
 int leftScore = 0;
 int rightScore = 0;
 
+boolean gameOver = false;
+Blower winner;
+
 void setup() {
   size(400, 400);
   leftBlower = new Blower(103, 240, 1, color(148, 193, 225));
@@ -43,27 +46,11 @@ void draw() {
   line(RIGHT_WALL, GOAL_BOTTOM, RIGHT_WALL, BOTTOM_WALL);
 
   int now = millis();
-
-  leftBlower.update(now, previousFrameTime, balls);
-  rightBlower.update(now, previousFrameTime, balls);
-  previousFrameTime = now;
-  
-  for (int i = 0; i < balls.length; i++) {
-    int goal = balls[i].update();
-  
-    if (goal != 0) {
-      if (goal == 1) {
-        leftScore++;
-      } else {
-        rightScore++;
-      }
-  
-      for (int j = 0; j < balls.length; j++) {
-        balls[j].reset();
-      }
-      break;
-    }
+  if (!gameOver) {
+    updateMatch(now);
   }
+  
+  previousFrameTime = now;
 
   leftBlower.display(now);
   rightBlower.display(now);
@@ -76,10 +63,34 @@ void draw() {
   for (int i = 0; i < balls.length; i++) {
     balls[i].display();
   }
+  
+  if (gameOver) {
+    drawVictory();
+  }
 }
 
 void keyPressed() {
-  setControl(true);
+  if (gameOver) {
+    if (key == 'r' || key == 'R') {
+      resetMatch();
+    }
+  } else {
+    setControl(true);
+  }
+}
+
+void resetMatch() {
+  int now = millis();
+
+  leftScore = 0;
+  rightScore = 0;
+  gameOver = false;
+  winner = null;
+
+  leftBlower.reset(now);
+  rightBlower.reset(now);
+  resetBalls();
+  previousFrameTime = now;
 }
 
 void keyReleased() {
@@ -127,4 +138,59 @@ void drawScoreDots(float x, int score, color teamColor) {
     }
     ellipse(x + 15 + i * 25, 28, 13, 13);
   }
+}
+
+void updateMatch(int now) {
+  leftBlower.update(now, previousFrameTime, balls);
+  rightBlower.update(now, previousFrameTime, balls);
+
+  for (int i = 0; i < balls.length; i++) {
+    int goal = balls[i].update();
+
+    if (goal != 0) {
+      if (goal == 1) {
+        leftScore++;
+        if (leftScore == 3) {
+          winner = leftBlower;
+          gameOver = true;
+        }
+      } else {
+        rightScore++;
+        if (rightScore == 3) {
+          winner = rightBlower;
+          gameOver = true;
+        }
+      }
+
+      if (!gameOver) {
+        resetBalls();
+      }
+      break;
+    }
+  }
+}
+
+void resetBalls() {
+  for (int i = 0; i < balls.length; i++) {
+    balls[i].reset();
+  }
+}
+
+void drawVictory() {
+  stroke(60, 55, 50);
+  strokeWeight(2);
+  fill(247, 244, 234);
+  rect(134, 139, 112, 111);
+
+  noFill();
+  ellipse(174, 168, 18, 16);
+  ellipse(206, 168, 18, 16);
+  fill(winner.bodyColor);
+  ellipse(190, 168, 38, 29);
+  rect(187, 180, 6, 14);
+  rect(178, 194, 24, 6);
+
+  fill(60, 55, 50);
+  textSize(19);
+  text("R", 184, 231);
 }

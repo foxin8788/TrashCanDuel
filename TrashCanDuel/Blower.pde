@@ -74,12 +74,22 @@ class Blower {
     ellipse(x + 7 * facing, y - 8, 3, 4);
     ellipse(x + 12 * facing, y + 5, 8, 6);
     
-    if (now - lastGustTime < 140) {
+    if (!gameOver && now - lastGustTime < 140) {
       float arrowTip = x + 47 * facing;
       float arrowHead = x + 40 * facing;
       line(x + 21 * facing, y + 5, arrowTip, y + 5);
       line(arrowTip, y + 5, arrowHead, y);
       line(arrowTip, y + 5, arrowHead, y + 10);
     }
+  }
+  
+  void reset(int now) {
+    position.y = 240;
+    stamina = 100;
+    lastGustTime = now - 500;
+    upHeld = false;
+    downHeld = false;
+    gustHeld = false;
+    gustQueued = false;
   }
 }
